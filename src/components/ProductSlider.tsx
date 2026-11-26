@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { getProductImageUrl } from "@/lib/supabase";
+import { getProductImageUrl } from "@/lib/images";
 
 interface ProductData {
   oem_code: string;
@@ -95,6 +95,7 @@ export function ProductSlider({ products }: { products: ProductData[] }) {
                 <Image
                   src={getProductImageUrl(p.image_path || '')}
                   alt={p.name}
+                  unoptimized
                   fill
                   className="object-contain p-5 group-hover:scale-110 transition-transform duration-500"
                   sizes="240px"

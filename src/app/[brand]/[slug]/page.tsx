@@ -5,7 +5,7 @@ import Link from "next/link";
 import { getProduct, getSimilarProducts, getBrands } from "@/lib/products";
 import { SITE_CONFIG, BRAND_COLORS } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
-import { getProductImageUrl } from "@/lib/supabase";
+import { getProductImageUrl } from "@/lib/images";
 
 type Props = {
   params: Promise<{ brand: string; slug: string }>;
@@ -68,7 +68,7 @@ export default async function ProductDetailPage({ params }: Props) {
             },
             category: product.category,
             image: product.image_path
-              ? getProductImageUrl(product.image_path)
+              ? `https://sezepar.com${getProductImageUrl(product.image_path)}`
               : undefined,
           }),
         }}
@@ -104,6 +104,7 @@ export default async function ProductDetailPage({ params }: Props) {
             <Image
               src={imgSrc}
               alt={product.name}
+              unoptimized
               fill
               className="object-contain p-6 lg:p-10 group-hover:scale-110 transition-transform duration-500"
               sizes="(max-width: 1024px) 100vw, 50vw"
