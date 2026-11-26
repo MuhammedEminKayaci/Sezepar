@@ -14,6 +14,8 @@ const NAV_LINKS = [
   { name: "Manitou", href: "/manitou" },
   { name: "Merlo", href: "/merlo" },
   { name: "Kategoriler", href: "/kategoriler" },
+  { name: "Hakkımızda", href: "/hakkimizda", xlOnly: true },
+  { name: "İletişim", href: "/iletisim", xlOnly: true },
 ];
 
 export function Header() {
@@ -102,7 +104,7 @@ export function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="relative px-3 xl:px-3.5 py-2 text-[13px] font-medium text-[#6b7280] hover:text-amber-700 rounded-lg hover:bg-amber-50 transition-all duration-200 group whitespace-nowrap"
+                  className={`${"xlOnly" in link ? "hidden xl:block " : ""}relative px-3 xl:px-3.5 py-2 text-[13px] font-medium text-[#6b7280] hover:text-amber-700 rounded-lg hover:bg-amber-50 transition-all duration-200 group whitespace-nowrap`}
                 >
                   {link.name}
                   <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-gradient-to-r from-amber-400 to-amber-600 rounded-full group-hover:w-5 transition-all duration-300" />

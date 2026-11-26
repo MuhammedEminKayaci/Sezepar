@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return {};
 
   return {
-    title: `${product.oem_code} ${product.name} | ${SITE_CONFIG.name}`,
+    title: `${product.oem_code} ${product.name}`,
     description: `${product.brand} ${product.oem_code} — ${product.name}. OEM kalitesinde yedek parça. Hemen teklif alın.`,
     openGraph: {
       title: `${product.oem_code} — ${product.name}`,

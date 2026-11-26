@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildCategoryTree } from "@/lib/products";
-import { SITE_CONFIG } from "@/lib/config";
 import type { CategoryNode } from "@/types";
 
 export const metadata: Metadata = {
-  title: `Kategoriler | ${SITE_CONFIG.name}`,
+  title: `Kategoriler`,
   description:
     "İş makinesi yedek parça kategorileri. Filtre, pompa, conta, hidrolik ve daha fazlası.",
 };

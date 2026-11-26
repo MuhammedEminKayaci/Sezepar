@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getProductsByCategory, buildCategoryTree, getBrands } from "@/lib/products";
-import { SITE_CONFIG } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
 import { Pagination } from "@/components/Pagination";
 import type { CategoryNode } from "@/types";
@@ -34,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!node) return {};
 
   return {
-    title: `${node.name} Yedek Parça | ${SITE_CONFIG.name}`,
+    title: `${node.name} Yedek Parça`,
     description: `${node.name} kategorisinde ${node.count.toLocaleString("tr-TR")} yedek parça. Tüm markalar.`,
   };
 }

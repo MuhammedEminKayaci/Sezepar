@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { getAllProducts } from "@/lib/products";
-import { SITE_CONFIG } from "@/lib/config";
 import { SearchResults } from "@/components/SearchResults";
 
 export const metadata: Metadata = {
-  title: `Arama | ${SITE_CONFIG.name}`,
+  title: `Arama`,
   description: "İş makinesi yedek parça arama. OEM kodu veya parça adı ile arayın.",
 };
 

@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductsByBrand, buildCategoryTree, getBrands } from "@/lib/products";
-import { SITE_CONFIG } from "@/lib/config";
 import { ProductCard } from "@/components/ProductCard";
 import { CategorySidebar } from "@/components/CategorySidebar";
 import { Pagination } from "@/components/Pagination";
@@ -27,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!brandInfo) return {};
 
   return {
-    title: `${brandInfo.name} Yedek Parça | ${SITE_CONFIG.name}`,
+    title: `${brandInfo.name} Yedek Parça`,
     description: `${brandInfo.name} iş makineleri için ${brandInfo.count.toLocaleString("tr-TR")} yedek parça. OEM kalitesinde parçalar.`,
   };
 }

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: SITE_CONFIG.name }],
   creator: SITE_CONFIG.name,
-  metadataBase: new URL("https://sezepar.com"),
+  metadataBase: new URL(SITE_CONFIG.url),
   openGraph: {
     type: "website",
     locale: "tr_TR",
@@ -64,15 +64,19 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: SITE_CONFIG.name,
+              ...(SITE_CONFIG.legalName && { legalName: SITE_CONFIG.legalName }),
               description: SITE_CONFIG.description,
-              url: "https://sezepar.com",
+              url: SITE_CONFIG.url,
+              logo: `${SITE_CONFIG.url}/logo-sezepar.png`,
               telephone: SITE_CONFIG.phone,
               email: SITE_CONFIG.email,
               address: {
                 "@type": "PostalAddress",
+                ...(SITE_CONFIG.fullAddress && { streetAddress: SITE_CONFIG.fullAddress }),
                 addressLocality: "İstanbul",
                 addressCountry: "TR",
               },
+              sameAs: Object.values(SITE_CONFIG.social).filter(Boolean),
             }),
           }}
         />
