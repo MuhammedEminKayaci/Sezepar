@@ -3,28 +3,67 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
-import { SITE_CONFIG } from "@/lib/config";
+import { useRouter, usePathname } from "next/navigation";
+import { SITE_CONFIG, whatsappLink, telHref, brandLogoOnLight } from "@/lib/config";
+
+const BRANDS = [
+  { name: "Caterpillar", slug: "caterpillar" },
+  { name: "JCB", slug: "jcb" },
+  { name: "Bobcat", slug: "bobcat" },
+  { name: "Manitou", slug: "manitou" },
+  { name: "Merlo", slug: "merlo" },
+];
+const BRAND_SLUGS = BRANDS.map((b) => b.slug);
 
 const NAV_LINKS = [
   { name: "Ana Sayfa", href: "/" },
-  { name: "Caterpillar", href: "/caterpillar" },
-  { name: "JCB", href: "/jcb" },
-  { name: "Bobcat", href: "/bobcat" },
-  { name: "Manitou", href: "/manitou" },
-  { name: "Merlo", href: "/merlo" },
+  { name: "Markalar", href: "#markalar" }, // açılır menü
   { name: "Kategoriler", href: "/kategoriler" },
-  { name: "Hakkımızda", href: "/hakkimizda", xlOnly: true },
-  { name: "İletişim", href: "/iletisim", xlOnly: true },
+  { name: "Hakkımızda", href: "/hakkimizda" },
+  { name: "İletişim", href: "/iletisim" },
 ];
+
+const WhatsAppIcon = ({ className }: { className: string }) => (
+  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+  </svg>
+);
+
+const Chevron = ({ open }: { open: boolean }) => (
+  <svg
+    className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+    fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"
+  >
+    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+  </svg>
+);
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [brandsOpen, setBrandsOpen] = useState(false);
+  const [mobileBrandsOpen, setMobileBrandsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href === "#markalar") return BRAND_SLUGS.some((s) => pathname === `/${s}` || pathname.startsWith(`/${s}/`));
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const openSearch = useCallback(() => {
+    setSearchQuery("");
+    setSearchOpen(true);
+  }, []);
+
+  const closeMenus = () => {
+    setMobileOpen(false);
+    setBrandsOpen(false);
+  };
 
   useEffect(() => {
     let ticking = false;
@@ -46,24 +85,20 @@ export function Header() {
     return () => { document.body.style.overflow = ""; };
   }, [mobileOpen, searchOpen]);
 
-  // Focus search input when overlay opens
+  // Arama açılınca input'a odaklan
   useEffect(() => {
-    if (searchOpen) {
-      setTimeout(() => searchInputRef.current?.focus(), 150);
-    } else {
-      setSearchQuery("");
-    }
+    if (searchOpen) setTimeout(() => searchInputRef.current?.focus(), 150);
   }, [searchOpen]);
 
-  // ESC to close search
+  // ESC kapatır, ⌘K / Ctrl+K arama açar
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { setSearchOpen(false); setMobileOpen(false); }
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); setSearchOpen(true); }
+      if (e.key === "Escape") { setSearchOpen(false); setMobileOpen(false); setBrandsOpen(false); }
+      if ((e.metaKey || e.ctrlKey) && e.key === "k") { e.preventDefault(); openSearch(); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [openSearch]);
 
   const handleSearch = useCallback((e: React.FormEvent) => {
     e.preventDefault();
@@ -74,107 +109,146 @@ export function Header() {
     }
   }, [searchQuery, router]);
 
+  const navLinkCls = (active: boolean) =>
+    `relative inline-flex items-center gap-1 px-3.5 py-2 text-[14px] font-medium rounded-lg transition-colors duration-200 whitespace-nowrap ${
+      active ? "text-[#111827]" : "text-[#4b5563] hover:text-[#111827]"
+    }`;
+
+  const activeBar = (active: boolean) => (
+    <span
+      className={`absolute left-3.5 right-3.5 -bottom-[1px] h-[2px] rounded-full bg-amber-500 transition-opacity ${
+        active ? "opacity-100" : "opacity-0"
+      }`}
+    />
+  );
+
   return (
     <>
       <header
-        className={`sticky top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-white/95 backdrop-blur-2xl shadow-[0_1px_3px_rgba(0,0,0,0.08)] border-b border-amber-200/60"
-            : "bg-white/80 backdrop-blur-md border-b border-transparent"
+        className={`sticky top-0 z-50 bg-white transition-shadow duration-300 border-b ${
+          scrolled ? "shadow-[0_1px_3px_rgba(0,0,0,0.08)] border-[#e5e7eb]" : "border-[#f3f4f6]"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center h-[72px] sm:h-20">
+          <div className="flex items-center h-[72px] lg:h-20 gap-6">
 
             {/* ─ Logo ─ */}
-            <Link href="/" className="shrink-0 flex items-center mr-6 group opacity-90 hover:opacity-100 transition-opacity duration-200">
+            <Link href="/" onClick={closeMenus} className="shrink-0 flex items-center">
               <Image
-                src="/logo-sezepar.png"
+                src="/logo-sezepar-trim.png"
                 alt="SEZEPAR - İş Makinesi Yedek Parça"
-                width={990}
-                height={615}
-                className="h-[90px] md:h-[120px] w-auto object-contain"
+                width={912}
+                height={262}
+                className="h-10 lg:h-[52px] w-auto"
                 priority
               />
             </Link>
 
-            {/* ─ Desktop Navigation (center) ─ */}
-            <nav className="hidden md:flex items-center gap-0.5 flex-1 justify-center">
-              {NAV_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`${"xlOnly" in link ? "hidden xl:block " : ""}relative px-3 xl:px-3.5 py-2 text-[13px] font-medium text-[#6b7280] hover:text-amber-700 rounded-lg hover:bg-amber-50 transition-all duration-200 group whitespace-nowrap`}
-                >
-                  {link.name}
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-gradient-to-r from-amber-400 to-amber-600 rounded-full group-hover:w-5 transition-all duration-300" />
-                </Link>
-              ))}
+            {/* ─ Masaüstü menü ─ */}
+            <nav className="hidden lg:flex items-center gap-1 flex-1 justify-center" aria-label="Ana menü">
+              {NAV_LINKS.map((link) =>
+                link.href === "#markalar" ? (
+                  <div
+                    key={link.href}
+                    className="relative"
+                    onMouseEnter={() => setBrandsOpen(true)}
+                    onMouseLeave={() => setBrandsOpen(false)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setBrandsOpen((o) => !o)}
+                      aria-expanded={brandsOpen}
+                      aria-haspopup="true"
+                      className={navLinkCls(isActive(link.href))}
+                    >
+                      {link.name}
+                      <Chevron open={brandsOpen} />
+                      {activeBar(isActive(link.href))}
+                    </button>
+
+                    {/* Markalar açılır menü */}
+                    <div
+                      className={`absolute left-1/2 -translate-x-1/2 top-full pt-3 transition-all duration-200 ${
+                        brandsOpen ? "opacity-100 visible translate-y-0" : "opacity-0 invisible -translate-y-1"
+                      }`}
+                    >
+                      <div className="w-[420px] bg-white rounded-2xl border border-[#e5e7eb] shadow-[0_12px_40px_rgba(0,0,0,0.12)] p-3">
+                        <div className="grid grid-cols-2 gap-1">
+                          {BRANDS.map((b) => (
+                            <Link
+                              key={b.slug}
+                              href={`/${b.slug}`}
+                              onClick={closeMenus}
+                              className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-amber-50 transition-colors group"
+                            >
+                              <span className="relative w-14 h-8 shrink-0">
+                                <Image src={brandLogoOnLight(b.slug)} alt="" fill className="object-contain" sizes="56px" />
+                              </span>
+                              <span className="text-[14px] font-medium text-[#374151] group-hover:text-amber-700">
+                                {b.name}
+                              </span>
+                            </Link>
+                          ))}
+                        </div>
+                        <Link
+                          href="/kategoriler"
+                          onClick={closeMenus}
+                          className="mt-2 flex items-center justify-between px-3 py-2.5 rounded-xl bg-[#f9fafb] text-[13px] font-medium text-[#4b5563] hover:text-amber-700 hover:bg-amber-50 transition-colors"
+                        >
+                          Tüm kategorilere göz atın
+                          <span aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <Link key={link.href} href={link.href} className={navLinkCls(isActive(link.href))}>
+                    {link.name}
+                    {activeBar(isActive(link.href))}
+                  </Link>
+                )
+              )}
             </nav>
 
-            {/* ─ Right Actions ─ */}
-            <div className="flex items-center gap-1 ml-auto md:ml-0">
-              {/* Search Button */}
+            {/* ─ Sağ aksiyonlar ─ */}
+            <div className="flex items-center gap-2 ml-auto lg:ml-0">
               <button
-                onClick={() => setSearchOpen(true)}
-                className="flex items-center gap-2 h-9 px-3 rounded-xl text-[#374151] bg-[#f3f4f6] border border-[#e5e7eb] hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200 transition-all duration-200 group md:bg-transparent md:border-transparent md:text-[#9ca3af]"
-                aria-label="Arama"
+                onClick={openSearch}
+                className="w-10 h-10 rounded-xl flex items-center justify-center text-[#4b5563] hover:text-[#111827] hover:bg-[#f3f4f6] transition-colors"
+                aria-label="Ürün ara"
+                title="Ürün ara (⌘K)"
               >
-                <svg className="w-[17px] h-[17px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
+                <svg className="w-[19px] h-[19px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
-                <span className="hidden lg:inline text-[12px] text-[#9ca3af] group-hover:text-[#6b7280] transition-colors">
-                  Ara...
-                </span>
-                <kbd className="hidden lg:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] text-[#9ca3af] bg-[#f3f4f6] border border-[#e5e7eb] rounded-md font-mono">
-                  ⌘K
-                </kbd>
               </button>
 
-              {/* Phone */}
               <a
-                href={`tel:${SITE_CONFIG.phone}`}
-                className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-xl text-[#6b7280] hover:text-amber-600 hover:bg-amber-50 transition-all duration-200"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                <span className="text-[12px]">{SITE_CONFIG.phone}</span>
-              </a>
-
-              {/* WhatsApp */}
-              <a
-                href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent("Merhaba, yedek parça hakkında bilgi almak istiyorum.")}`}
+                href={whatsappLink()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:flex w-9 h-9 rounded-xl items-center justify-center text-green-600 hover:text-green-500 hover:bg-green-50 transition-all duration-200"
-                aria-label="WhatsApp"
+                className="hidden sm:flex w-10 h-10 rounded-xl items-center justify-center text-[#25D366] hover:bg-green-50 transition-colors"
+                aria-label="WhatsApp ile yazın"
+                title="WhatsApp ile yazın"
               >
-                <svg className="w-[17px] h-[17px]" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-                </svg>
+                <WhatsAppIcon className="w-[19px] h-[19px]" />
               </a>
 
-              {/* CTA */}
               <Link
                 href="/iletisim"
-                className="hidden md:inline-flex items-center gap-1.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black text-[13px] font-bold px-4 py-2 rounded-xl shadow-lg shadow-amber-500/15 hover:shadow-amber-500/25 transition-all duration-300"
+                className="hidden lg:inline-flex items-center h-10 px-5 bg-amber-500 hover:bg-amber-400 text-black text-[14px] font-semibold rounded-xl transition-colors"
               >
                 Teklif Al
-                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
               </Link>
 
-              {/* Mobile Hamburger */}
+              {/* Mobil menü butonu */}
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className={`md:hidden w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200 border ${
-                  mobileOpen
-                    ? "text-amber-600 bg-amber-50 border-amber-200"
-                    : "text-[#374151] bg-[#f3f4f6] border-[#e5e7eb] hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200"
+                className={`lg:hidden w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+                  mobileOpen ? "text-amber-600 bg-amber-50" : "text-[#374151] hover:bg-[#f3f4f6]"
                 }`}
-                aria-label="Menü"
+                aria-label={mobileOpen ? "Menüyü kapat" : "Menüyü aç"}
+                aria-expanded={mobileOpen}
               >
                 <div className="flex flex-col items-center justify-center w-[18px] gap-[5px]">
                   <span className={`block h-[2px] w-full bg-current rounded-full transition-all duration-300 origin-center ${mobileOpen ? "translate-y-[7px] rotate-45" : ""}`} />
@@ -185,98 +259,86 @@ export function Header() {
             </div>
           </div>
         </div>
-
       </header>
 
-      {/* ── Mobile Menu — üstten aşağı açılan tam genişlik dropdown ── */}
-      {/* Backdrop */}
+      {/* ── Mobil menü ── */}
       <div
-        className={`md:hidden fixed inset-0 top-20 z-[998] transition-opacity duration-300 ${
+        className={`lg:hidden fixed inset-0 top-[72px] z-[998] bg-black/20 transition-opacity duration-300 ${
           mobileOpen ? "visible opacity-100" : "invisible opacity-0 pointer-events-none"
         }`}
         onClick={() => setMobileOpen(false)}
       />
-
-      {/* Menu panel */}
       <div
-        className={`md:hidden fixed left-0 right-0 top-20 z-[999] transition-all duration-300 ease-out origin-top ${
-          mobileOpen
-            ? "opacity-100 translate-y-0 scale-y-100"
-            : "opacity-0 -translate-y-3 scale-y-95 pointer-events-none"
+        className={`lg:hidden fixed left-0 right-0 top-[72px] z-[999] max-h-[calc(100dvh-72px)] overflow-y-auto bg-white border-b border-[#e5e7eb] shadow-[0_12px_32px_rgba(0,0,0,0.12)] transition-all duration-300 ease-out origin-top ${
+          mobileOpen ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2 pointer-events-none"
         }`}
       >
-        {/* Outer border container */}
-        <div className="mx-3 rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_8px_32px_rgba(0,0,0,0.12),0_2px_8px_rgba(0,0,0,0.06)] overflow-hidden">
-
-          {/* Amber accent top bar */}
-          <div className="h-[3px] bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600" />
-
-          {/* Nav links */}
-          <nav className="px-2 pt-3 pb-2">
-            {NAV_LINKS.map((link, i) => (
+        <nav className="px-4 py-3" aria-label="Mobil menü">
+          {NAV_LINKS.map((link) =>
+            link.href === "#markalar" ? (
+              <div key={link.href} className="border-b border-[#f3f4f6]">
+                <button
+                  type="button"
+                  onClick={() => setMobileBrandsOpen((o) => !o)}
+                  aria-expanded={mobileBrandsOpen}
+                  className="w-full flex items-center justify-between py-3.5 text-[16px] font-medium text-[#111827]"
+                >
+                  {link.name}
+                  <Chevron open={mobileBrandsOpen} />
+                </button>
+                <div className={`grid grid-cols-2 gap-2 overflow-hidden transition-all duration-300 ${mobileBrandsOpen ? "max-h-96 pb-3" : "max-h-0"}`}>
+                  {BRANDS.map((b) => (
+                    <Link
+                      key={b.slug}
+                      href={`/${b.slug}`}
+                      onClick={closeMenus}
+                      className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-[#f9fafb] text-[14px] font-medium text-[#374151]"
+                    >
+                      <span className="relative w-10 h-6 shrink-0">
+                        <Image src={brandLogoOnLight(b.slug)} alt="" fill className="object-contain" sizes="40px" />
+                      </span>
+                      {b.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : (
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between px-4 py-3 text-[15px] font-medium text-[#374151] hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all duration-150 group"
-                style={{ transitionDelay: mobileOpen ? `${i * 30}ms` : "0ms" }}
+                onClick={closeMenus}
+                className={`flex items-center justify-between py-3.5 text-[16px] font-medium border-b border-[#f3f4f6] ${
+                  isActive(link.href) ? "text-amber-700" : "text-[#111827]"
+                }`}
               >
-                <span>{link.name}</span>
-                <svg
-                  className="w-4 h-4 text-[#d1d5db] group-hover:text-amber-400 transition-colors"
-                  fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
+                {link.name}
               </Link>
-            ))}
-          </nav>
+            )
+          )}
+        </nav>
 
-          {/* Divider */}
-          <div className="mx-4 border-t border-[#f3f4f6]" />
-
-          {/* Contact row */}
-          <div className="px-2 py-2">
+        <div className="px-4 pb-5 pt-1 space-y-3">
+          <a href={telHref(SITE_CONFIG.phone)} className="flex items-center gap-3 py-2 text-[#374151]">
+            <svg className="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+            </svg>
+            <span className="text-[15px] font-semibold">{SITE_CONFIG.phone}</span>
+          </a>
+          <div className="grid grid-cols-2 gap-2">
             <a
-              href={`tel:${SITE_CONFIG.phone}`}
-              className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-[#f9fafb] transition-colors group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-              </div>
-              <div>
-                <div className="text-[12px] text-[#9ca3af] leading-none mb-0.5">Bizi Arayın</div>
-                <div className="text-[14px] font-semibold text-[#111827] group-hover:text-amber-600 transition-colors">{SITE_CONFIG.phone}</div>
-              </div>
-            </a>
-          </div>
-
-          {/* Divider */}
-          <div className="mx-4 border-t border-[#f3f4f6]" />
-
-          {/* CTA buttons */}
-          <div className="px-3 py-3 grid grid-cols-2 gap-2">
-            <a
-              href={`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent("Merhaba, yedek parça hakkında bilgi almak istiyorum.")}`}
+              href={whatsappLink()}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white text-[13px] font-bold px-4 py-3 rounded-xl transition-colors"
+              className="flex items-center justify-center gap-2 h-12 bg-[#25D366] text-white text-[14px] font-semibold rounded-xl"
             >
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
-              </svg>
+              <WhatsAppIcon className="w-4 h-4" />
               WhatsApp
             </a>
             <Link
               href="/iletisim"
-              onClick={() => setMobileOpen(false)}
-              className="flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black text-[13px] font-bold px-4 py-3 rounded-xl transition-all shadow-md shadow-amber-500/20"
+              onClick={closeMenus}
+              className="flex items-center justify-center h-12 bg-amber-500 text-black text-[14px] font-semibold rounded-xl"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
               Teklif Al
             </Link>
           </div>

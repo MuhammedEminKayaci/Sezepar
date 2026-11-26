@@ -67,3 +67,8 @@ export function telHref(phone: string) {
   const digits = phone.replace(/\D/g, "");
   return `tel:+90${digits.replace(/^0/, "").replace(/^90/, "")}`;
 }
+
+/** Açık zemin için marka logosu (Bobcat logosu beyaz, koyu versiyonu kullanılır) */
+export function brandLogoOnLight(slug: string) {
+  return slug === "bobcat" ? "/logos/bobcat-dark.svg" : `/logos/${slug}.png`;
+}

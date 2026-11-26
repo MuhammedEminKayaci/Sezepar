@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { getAllProducts, getBrands, buildCategoryTree } from "@/lib/products";
-import { SITE_CONFIG, whatsappLink } from "@/lib/config";
+import { SITE_CONFIG, whatsappLink, brandLogoOnLight } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Hakkımızda",
@@ -53,7 +53,7 @@ export default function AboutPage() {
       <PageHeader crumb="Hakkımızda" title="Hakkımızda" />
 
       {/* Giriş */}
-      <section className="grid lg:grid-cols-2 gap-10 items-center mb-16">
+      <section className="grid lg:grid-cols-2 gap-10 items-start mb-16">
         <div className="space-y-4 text-[#4b5563] leading-relaxed">
           <p className="text-xl text-[#111827] font-semibold leading-snug">
             İş makineniz durmasın diye doğru yedek parçayı hızla tedarik ediyoruz.
@@ -85,7 +85,7 @@ export default function AboutPage() {
       </section>
 
       {/* Rakamlar */}
-      <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+      <section className={`grid grid-cols-2 ${stats.length === 4 ? "md:grid-cols-4" : "md:grid-cols-3"} gap-4 mb-16`}>
         {stats.map((s) => (
           <div
             key={s.label}
@@ -126,7 +126,7 @@ export default function AboutPage() {
               className="group bg-white border border-amber-100 rounded-xl p-5 flex flex-col items-center gap-3 hover:border-amber-400/60 hover:shadow-md transition-all"
             >
               <div className="relative w-full h-12">
-                <Image src={`/logos/${b.slug}.png`} alt={b.name} fill className="object-contain" sizes="160px" />
+                <Image src={brandLogoOnLight(b.slug)} alt={b.name} fill className="object-contain" sizes="160px" />
               </div>
               <span className="text-xs text-[#6b7280] group-hover:text-amber-700">
                 {b.count.toLocaleString("tr-TR")} ürün
